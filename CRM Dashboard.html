@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academy Pro Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Modern EdTech Theme: Primary Blue (#1E40AF - Indigo 800) and Secondary Green (#059669 - Emerald 600) */
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .primary-color { color: #1E40AF; } /* Indigo 800 */
+        .bg-primary { background-color: #1E40AF; }
+        .hover\:bg-primary-dark:hover { background-color: #1c399a; }
+        .tab-active { border-bottom: 3px solid #1E40AF; color: #1E40AF; font-weight: 700; background-color: #EEF2FF; } /* Custom active state */
+        .tab-inactive { color: #6B7280; }
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        .card-shadow { box-shadow: 0 4px 12px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03); }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen text-gray-800">
+
+    <nav class="bg-white border-b border-gray-200 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="bg-primary text-white p-2 rounded-lg">
+                        <i class="fa-solid fa-graduation-cap text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-900 leading-none">DIGITAL PUNDIT<span class="primary-color"> STOCK TRADING ACADEMY</span></h1>
+                        <span class="text-xs text-gray-500">Jigar & Rahul Partnership</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="hidden md:block text-right">
+                        <div class="text-xs text-gray-500">Current Date</div>
+                        <div id="header-date" class="font-semibold text-sm"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="bg-white border-b border-gray-200 shadow-sm overflow-x-auto">
+        <div class="max-w-7xl mx-auto px-4 flex space-x-1">
+            <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-active px-6 py-4 text-sm font-medium transition-colors duration-200 flex items-center gap-2">
+                <i class="fa-solid fa-chart-pie"></i> Dashboard & P&L
+            </button>
+            <button onclick="switchTab('leads')" id="tab-leads" class="tab-inactive px-6 py-4 text-sm font-medium transition-colors duration-200 flex items-center gap-2">
+                <i class="fa-solid fa-user-clock"></i> CRM / Leads
+            </button>
+            <button onclick="switchTab('income')" id="tab-income" class="tab-inactive px-6 py-4 text-sm font-medium transition-colors duration-200 flex items-center gap-2">
+                <i class="fa-solid fa-indian-rupee-sign"></i> Admissions & Fees
+            </button>
+            <button onclick="switchTab('expense')" id="tab-expense" class="tab-inactive px-6 py-4 text-sm font-medium transition-colors duration-200 flex items-center gap-2">
+                <i class="fa-solid fa-file-invoice-dollar"></i> Expenses
+            </button>
+
+            <button onclick="switchTab('export')" id="tab-export" class="tab-inactive px-6 py-4 text-sm font-medium transition-colors duration-200 flex items-center gap-2">
+                <i class="fa-solid fa-download"></i> Data Export
+            </button>
+        </div>
+    </div>
+
+    <main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+    
+
+        <div id="view-dashboard" class="space-y-6 animate-fade-in">
+            
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="bg-white p-4 rounded-xl card-shadow border-l-4 border-emerald-500">
+                    <div class="text-gray-500 text-xs font-bold uppercase">Total Collected Revenue</div>
+                    <div id="d-total-revenue" class="text-2xl font-bold text-gray-800 mt-1">₹0</div>
+                    <div class="text-xs text-emerald-600 mt-1"><i class="fa-solid fa-arrow-up"></i> Cash in Hand</div>
+                </div>
+                <div class="bg-white p-4 rounded-xl card-shadow border-l-4 border-red-500">
+                    <div class="text-gray-500 text-xs font-bold uppercase">Total Expenses</div>
+                    <div id="d-total-expense" class="text-2xl font-bold text-gray-800 mt-1">₹0</div>
+                    <div class="text-xs text-red-600 mt-1"><i class="fa-solid fa-arrow-down"></i> Outflow</div>
+                </div>
+                <div class="bg-white p-4 rounded-xl card-shadow border-l-4 border-primary">
+                    <div class="text-gray-500 text-xs font-bold uppercase">Net Profit</div>
+                    <div id="d-net-profit" class="text-2xl font-bold text-gray-800 mt-1">₹0</div>
+                    <div class="text-xs primary-color mt-1">Revenue - Expense</div>
+                </div>
+                <div class="bg-white p-4 rounded-xl card-shadow border-l-4 border-amber-500">
+                    <div class="text-gray-500 text-xs font-bold uppercase">Pending Fees (Receivable)</div>
+                    <div id="d-pending-fees" class="text-2xl font-bold text-gray-800 mt-1">₹0</div>
+                    <div class="text-xs text-amber-600 mt-1">To be collected</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <div class="lg:col-span-1 bg-gradient-to-br from-gray-700 to-gray-900 rounded-2xl p-6 text-white shadow-xl flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-gray-300 text-xs font-bold uppercase tracking-wider mb-4">Partner Settlement Logic</h2>
+                        
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center text-sm border-b border-gray-600 pb-2">
+                                <span class="text-gray-400">Jigar owes (30% Stock)</span>
+                                <span id="set-jigar-fee" class="font-mono text-red-400">₹0</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm border-b border-gray-600 pb-2">
+                                <span class="text-gray-400">Rahul owes (30% Digital)</span>
+                                <span id="set-rahul-fee" class="font-mono text-emerald-400">₹0</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm border-b border-gray-600 pb-2">
+                                <span class="text-gray-400">Expense Adjustment</span>
+                                <span id="set-exp-adj" class="font-mono text-amber-400">₹0</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8 pt-6 border-t border-gray-600">
+                        <div class="text-xs text-gray-400 mb-1">Final Settlement Amount</div>
+                        <div id="final-settlement-msg" class="text-2xl font-bold leading-tight">All Settled</div>
+                        <div id="final-settlement-sub" class="text-xs text-gray-500 mt-2">Based on actual cash collected</div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl card-shadow">
+                    <h3 class="text-gray-800 font-bold mb-4">Academy Performance Analytics</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 h-64">
+                        <div class="relative h-full w-full">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                        <div class="relative h-full w-full">
+                            <canvas id="expenseChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-right">
+                <button onclick="clearAllData()" class="text-red-500 text-xs hover:underline">Reset System Data</button>
+            </div>
+        </div>
+
+        <div id="view-leads" class="hidden space-y-6 animate-fade-in">
+            <div class="flex justify-between items-center">
+                <h2 class="text-xl font-bold text-gray-800">Enquiry Management</h2>
+                <button onclick="document.getElementById('lead-modal').classList.remove('hidden')" class="bg-primary text-white px-4 py-2 rounded-lg text-sm hover:bg-primary-dark shadow-md transition">
+                    <i class="fa-solid fa-plus mr-1"></i> New Enquiry
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-gray-100 rounded-xl p-4">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold text-gray-700">Enquiry / Cold</h3>
+                        <span id="count-cold" class="bg-gray-200 text-gray-600 px-2 py-0.5 rounded text-xs">0</span>
+                    </div>
+                    <div id="leads-cold" class="space-y-3"></div>
+                </div>
+
+                <div class="bg-indigo-50 rounded-xl p-4">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold text-primary">Follow Up / Hot</h3>
+                        <span id="count-hot" class="bg-indigo-200 text-primary px-2 py-0.5 rounded text-xs">0</span>
+                    </div>
+                    <div id="leads-hot" class="space-y-3"></div>
+                </div>
+
+                <div class="bg-emerald-50 rounded-xl p-4">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold text-emerald-800">Converted (Joined)</h3>
+                        <span id="count-won" class="bg-emerald-200 text-emerald-700 px-2 py-0.5 rounded text-xs">0</span>
+                    </div>
+                    <div id="leads-won" class="space-y-3"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-income" class="hidden space-y-6 animate-fade-in">
+            <div class="bg-white p-6 rounded-xl card-shadow border border-gray-100">
+                <h2 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">New Admission Entry</h2>
+                <form onsubmit="addIncome(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
+                    
+                    <div class="col-span-1">
+                        <label class="block text-xs font-semibold text-gray-500 mb-1">Date</label>
+                        <input type="date" id="inc-date" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary">
+                    </div>
+                    <div class="col-span-1 lg:col-span-2">
+                        <label class="block text-xs font-semibold text-gray-500 mb-1">Student Name</label>
+                        <input type="text" id="inc-name" placeholder="Full Name" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary">
+                    </div>
+                    <div class="col-span-1">
+                        <label class="block text-xs font-semibold text-gray-500 mb-1">Course</label>
+                        <select id="inc-course" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary">
+                            <option value="Stock Market">Stock Market</option>
+                            <option value="Digital Marketing">Digital Marketing</option>
+                        </select>
+                    </div>
+                    <div class="col-span-1">
+                        <label class="block text-xs font-semibold text-gray-500 mb-1">Total Fees (₹)</label>
+                        <input type="number" id="inc-total" placeholder="0" required min="0" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary">
+                    </div>
+                    <div class="col-span-1">
+                        <label class="block text-xs font-semibold text-gray-500 mb-1">Received Now (₹)</label>
+                        <input type="number" id="inc-received" placeholder="0" required min="0" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary">
+                    </div>
+                    <div class="col-span-1 md:col-span-2 lg:col-span-6 flex justify-end">
+                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 px-6 rounded-lg shadow-md transition flex items-center">
+                            <i class="fa-solid fa-check mr-2"></i> Save Admission
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-xl card-shadow overflow-hidden">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-gray-100 text-gray-600 uppercase text-xs font-bold">
+                        <tr>
+                            <th class="px-6 py-4">Date</th>
+                            <th class="px-6 py-4">Student</th>
+                            <th class="px-6 py-4">Course</th>
+                            <th class="px-6 py-4 text-right">Total Fee</th>
+                            <th class="px-6 py-4 text-right text-emerald-600">Collected</th>
+                            <th class="px-6 py-4 text-right text-red-500">Pending</th>
+                            <th class="px-6 py-4 text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="income-table-body" class="divide-y divide-gray-100"></tbody>
+                </table>
+                <div id="income-empty" class="p-8 text-center text-gray-400 italic">No admissions recorded yet.</div>
+            </div>
+        </div>
+
+        <div id="view-expense" class="hidden space-y-6 animate-fade-in">
+            <div class="bg-white p-6 rounded-xl card-shadow border border-gray-100">
+                <h2 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">Log Operating Expense</h2>
+                <form onsubmit="addExpense(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div class="col-span-1">
+                        <label class="block text-xs font-semibold text-gray-500 mb-1">Date</label>
+                        <input type="date" id="exp-date" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm">
+                    </div>
+                    <div class="col-span-1">
+                        <label class="block text-xs font-semibold text-gray-500 mb-1">Category</label>
+                        <select id="exp-category" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm">
+                            <option>Rent / Maintenance</option>
+                            <option>Marketing / Ads</option>
+                            <option>Electricity / Internet</option>
+                            <option>Software / Tools</option>
+                            <option>Hospitality</option>
+                            <option>Salaries</option>
+                            <option>Miscellaneous</option>
+                        </select>
+                    </div>
+                    <div class="col-span-1">
+                        <label class="block text-xs font-semibold text-gray-500 mb-1">Description</label>
+                        <input type="text" id="exp-item" placeholder="Details..." required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm">
+                    </div>
+                    <div class="col-span-1">
+                        <label class="block text-xs font-semibold text-gray-500 mb-1">Amount (₹)</label>
+                        <input type="number" id="exp-amount" placeholder="0" required min="0" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm">
+                    </div>
+                    <div class="col-span-1">
+                        <label class="block text-xs font-semibold text-gray-500 mb-1">Paid By</label>
+                        <select id="exp-paidby" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm font-bold text-gray-700">
+                            <option value="Jigar">Jigar</option>
+                            <option value="Rahul">Rahul</option>
+                        </select>
+                    </div>
+                    <div class="col-span-1 md:col-span-2 lg:col-span-5 flex justify-end mt-2">
+                        <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-medium py-2.5 px-6 rounded-lg shadow-md transition flex items-center">
+                            <i class="fa-solid fa-minus mr-2"></i> Log Expense
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-xl card-shadow overflow-hidden">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-gray-100 text-gray-600 uppercase text-xs font-bold">
+                        <tr>
+                            <th class="px-6 py-4">Date</th>
+                            <th class="px-6 py-4">Category</th>
+                            <th class="px-6 py-4">Description</th>
+                            <th class="px-6 py-4 text-right">Amount</th>
+                            <th class="px-6 py-4 text-center">Paid By</th>
+                            <th class="px-6 py-4 text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="expense-table-body" class="divide-y divide-gray-100"></tbody>
+                </table>
+                <div id="expense-empty" class="p-8 text-center text-gray-400 italic">No expenses recorded yet.</div>
+            </div>
+        </div>
+        
+        <div id="view-export" class="hidden space-y-6 animate-fade-in">
+            <h2 class="text-2xl font-bold text-gray-800 border-b pb-2">Export Data to CSV</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-xl card-shadow flex flex-col items-center border-t-4 border-emerald-500">
+                    <i class="fa-solid fa-indian-rupee-sign text-4xl text-emerald-600 mb-3"></i>
+                    <h3 class="text-lg font-semibold mb-4">Admissions & Fees (Income)</h3>
+                    <p class="text-gray-600 text-center mb-4 text-sm">Download all recorded income entries including collected and pending fees.</p>
+                    <button onclick="exportData('income')" class="bg-emerald-600 text-white px-6 py-2 rounded-lg text-sm hover:bg-emerald-700 shadow-md transition w-full">
+                        <i class="fa-solid fa-download mr-2"></i> Download Income CSV
+                    </button>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl card-shadow flex flex-col items-center border-t-4 border-red-500">
+                    <i class="fa-solid fa-file-invoice-dollar text-4xl text-red-600 mb-3"></i>
+                    <h3 class="text-lg font-semibold mb-4">Operating Expenses</h3>
+                    <p class="text-gray-600 text-center mb-4 text-sm">Download all logged expenses with category, description, and paid-by details.</p>
+                    <button onclick="exportData('expense')" class="bg-red-600 text-white px-6 py-2 rounded-lg text-sm hover:bg-red-700 shadow-md transition w-full">
+                        <i class="fa-solid fa-download mr-2"></i> Download Expense CSV
+                    </button>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl card-shadow flex flex-col items-center border-t-4 border-primary">
+                    <i class="fa-solid fa-user-clock text-4xl primary-color mb-3"></i>
+                    <h3 class="text-lg font-semibold mb-4">CRM / Leads Data</h3>
+                    <p class="text-gray-600 text-center mb-4 text-sm">Download all lead entries with status, phone number, and notes.</p>
+                    <button onclick="exportData('lead')" class="bg-primary text-white px-6 py-2 rounded-lg text-sm hover:bg-primary-dark shadow-md transition w-full">
+                        <i class="fa-solid fa-download mr-2"></i> Download Leads CSV
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <div id="lead-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-md mx-4">
+            <h3 class="text-lg font-bold mb-4">Add New Enquiry</h3>
+            <form onsubmit="addLead(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs text-gray-500 mb-1">Name</label>
+                    <input type="text" id="lead-name" required class="w-full border rounded-lg p-2">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-500 mb-1">Phone</label>
+                    <input type="text" id="lead-phone" required class="w-full border rounded-lg p-2">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-500 mb-1">Email</label>
+                    <input type="text" id="lead-email" class="w-full border rounded-lg p-2">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-500 mb-1">Status</label>
+                    <select id="lead-status" class="w-full border rounded-lg p-2">
+                        <option value="Cold">Enquiry / Cold</option>
+                        <option value="Hot">Follow Up / Hot</option>
+                        <option value="Converted">Joined</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-500 mb-1">Notes</label>
+                    <textarea id="lead-notes" class="w-full border rounded-lg p-2 h-20"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="document.getElementById('lead-modal').classList.add('hidden')" class="px-4 py-2 text-gray-600 text-sm">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-primary text-white rounded-lg text-sm">Save Lead</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // --- Initialization ---
+        document.getElementById('header-date').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        
+        let incomeList = JSON.parse(localStorage.getItem('academyIncome_v2')) || [];
+        let expenseList = JSON.parse(localStorage.getItem('academyExpense_v2')) || [];
+        let leadList = JSON.parse(localStorage.getItem('academyLeads')) || [];
+
+        // Chart Instances
+        let revChartInstance = null;
+        let expChartInstance = null;
+
+        // Set Default Dates
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('inc-date').value = today;
+        document.getElementById('exp-date').value = today;
+
+        // --- Core Logic ---
+
+        function updateDashboard() {
+            let totalFees = 0;
+            let totalCollected = 0;
+            let stockCollected = 0;
+            let digitalCollected = 0;
+            
+            incomeList.forEach(i => {
+                totalFees += i.total;
+                totalCollected += i.received;
+                if(i.course === 'Stock Market') stockCollected += i.received;
+                else digitalCollected += i.received;
+            });
+
+            let totalExpense = 0;
+            let paidByJigar = 0;
+            let paidByRahul = 0;
+            let expCats = {};
+
+            expenseList.forEach(e => {
+                totalExpense += e.amount;
+                if(e.paidBy === 'Jigar') paidByJigar += e.amount;
+                else paidByRahul += e.amount;
+
+                // Category Sum for Chart
+                expCats[e.category] = (expCats[e.category] || 0) + e.amount;
+            });
+
+            // P&L Logic
+            const pendingFees = totalFees - totalCollected;
+            const netProfit = totalCollected - totalExpense;
+
+            // Partnership Logic (On CASH Basis)
+            const jigarOwes = stockCollected * 0.30;
+            const rahulOwes = digitalCollected * 0.30;
+            
+            // Expense Logic (50-50 Split)
+            // If Jigar paid more, Rahul owes him half the difference
+            const expDiff = (paidByJigar - paidByRahul) / 2;
+            
+            // Final Net
+            // Net = (Rahul's Debt to Jigar) - (Jigar's Debt to Rahul) + (Expense Reimbursement)
+            const netSettlement = (rahulOwes - jigarOwes) + expDiff;
+
+            // --- UI Updates ---
+            const fmt = (n) => '₹' + Math.abs(n).toLocaleString('en-IN');
+            
+            document.getElementById('d-total-revenue').textContent = fmt(totalCollected);
+            document.getElementById('d-total-expense').textContent = fmt(totalExpense);
+            document.getElementById('d-net-profit').textContent = fmt(netProfit);
+            document.getElementById('d-net-profit').className = netProfit >= 0 ? "text-2xl font-bold text-gray-800 mt-1" : "text-2xl font-bold text-red-600 mt-1";
+            document.getElementById('d-pending-fees').textContent = fmt(pendingFees);
+
+            document.getElementById('set-jigar-fee').textContent = fmt(jigarOwes);
+            document.getElementById('set-rahul-fee').textContent = fmt(rahulOwes);
+            
+            const adjEl = document.getElementById('set-exp-adj');
+            if(expDiff > 0) adjEl.textContent = `Rahul owes Jigar ${fmt(expDiff)}`;
+            else if(expDiff < 0) adjEl.textContent = `Jigar owes Rahul ${fmt(expDiff)}`;
+            else adjEl.textContent = "Balanced";
+
+            const finalEl = document.getElementById('final-settlement-msg');
+            const finalSub = document.getElementById('final-settlement-sub');
+            
+            if(Math.round(netSettlement) === 0) {
+                finalEl.textContent = "Accounts Settled";
+                finalSub.textContent = "No pending transfer";
+                finalEl.className = "text-2xl font-bold leading-tight";
+            } else if (netSettlement > 0) {
+                finalEl.textContent = `Rahul pays Jigar ${fmt(netSettlement)}`;
+                finalEl.className = "text-2xl font-bold leading-tight text-emerald-400";
+            } else {
+                finalEl.textContent = `Jigar pays Rahul ${fmt(netSettlement)}`;
+                finalEl.className = "text-2xl font-bold leading-tight text-indigo-400";
+            }
+
+            renderCharts(stockCollected, digitalCollected, expCats);
+        }
+
+        function renderCharts(stock, digital, expenses) {
+            // Revenue Chart
+            const ctxRev = document.getElementById('revenueChart').getContext('2d');
+            if(revChartInstance) revChartInstance.destroy();
+            revChartInstance = new Chart(ctxRev, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Stock Market', 'Digital Mkt'],
+                    datasets: [{
+                        data: [stock, digital],
+                        backgroundColor: ['#1E40AF', '#059669'], // Primary Blue & Secondary Green
+                        borderWidth: 0
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+            });
+
+            // Expense Chart
+            const ctxExp = document.getElementById('expenseChart').getContext('2d');
+            if(expChartInstance) expChartInstance.destroy();
+            expChartInstance = new Chart(ctxExp, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(expenses),
+                    datasets: [{
+                        label: 'Expenses',
+                        data: Object.values(expenses),
+                        backgroundColor: '#EF4444',
+                        borderRadius: 4
+                    }]
+                },
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: false, 
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        // --- Data Handling ---
+
+        function addIncome(e) {
+            e.preventDefault();
+            const newItem = {
+                id: Date.now(),
+                date: document.getElementById('inc-date').value,
+                name: document.getElementById('inc-name').value,
+                course: document.getElementById('inc-course').value,
+                total: parseFloat(document.getElementById('inc-total').value),
+                received: parseFloat(document.getElementById('inc-received').value)
+            };
+            if(newItem.received > newItem.total) {
+                alert("Received amount cannot be greater than Total Fees.");
+                return;
+            }
+            incomeList.push(newItem);
+            saveData();
+            renderTables();
+            updateDashboard();
+            e.target.reset();
+            document.getElementById('inc-date').value = today;
+        }
+
+        function addExpense(e) {
+            e.preventDefault();
+            const newItem = {
+                id: Date.now(),
+                date: document.getElementById('exp-date').value,
+                item: document.getElementById('exp-item').value,
+                category: document.getElementById('exp-category').value,
+                amount: parseFloat(document.getElementById('exp-amount').value),
+                paidBy: document.getElementById('exp-paidby').value
+            };
+            expenseList.push(newItem);
+            saveData();
+            renderTables();
+            updateDashboard();
+            e.target.reset();
+            document.getElementById('exp-date').value = today;
+        }
+
+        function addLead(e) {
+            e.preventDefault();
+            const newItem = {
+                id: Date.now(),
+                name: document.getElementById('lead-name').value,
+                phone: document.getElementById('lead-phone').value,
+                status: document.getElementById('lead-status').value,
+                notes: document.getElementById('lead-notes').value,
+                email: document.getElementById('lead-email').value // Added email
+            };
+            leadList.push(newItem);
+            saveData();
+            renderLeads();
+            document.getElementById('lead-modal').classList.add('hidden');
+            e.target.reset();
+        }
+
+        function moveLead(id, newStatus) {
+            const lead = leadList.find(l => l.id === id);
+            if(lead) {
+                lead.status = newStatus;
+                saveData();
+                renderLeads();
+            }
+        }
+
+        function deleteItem(type, id) {
+            if(!confirm("Are you sure?")) return;
+            if(type === 'income') incomeList = incomeList.filter(i => i.id !== id);
+            if(type === 'expense') expenseList = expenseList.filter(i => i.id !== id);
+            if(type === 'lead') leadList = leadList.filter(l => l.id !== id);
+            saveData();
+            renderTables();
+            renderLeads();
+            updateDashboard();
+        }
+
+        function saveData() {
+            localStorage.setItem('academyIncome_v2', JSON.stringify(incomeList));
+            localStorage.setItem('academyExpense_v2', JSON.stringify(expenseList));
+            localStorage.setItem('academyLeads', JSON.stringify(leadList));
+        }
+
+        function clearAllData() {
+            if(confirm("CRITICAL WARNING: This will delete ALL data. Continue?")) {
+                localStorage.clear();
+                // Reset local arrays to clear UI instantly before full reload
+                incomeList = [];
+                expenseList = [];
+                leadList = [];
+                renderTables();
+                renderLeads();
+                updateDashboard();
+                // Optionally: location.reload(); for a full state reset
+            }
+        }
+
+        // --- Render Functions ---
+
+        function renderTables() {
+            const incTbody = document.getElementById('income-table-body');
+            const expTbody = document.getElementById('expense-table-body');
+            
+            incTbody.innerHTML = '';
+            incomeList.sort((a,b) => new Date(b.date) - new Date(a.date)).forEach(item => {
+                const pending = item.total - item.received;
+                incTbody.innerHTML += `
+                    <tr class="hover:bg-gray-50 border-b border-gray-100">
+                        <td class="px-6 py-4 text-gray-700">${item.date}</td>
+                        <td class="px-6 py-4 font-semibold text-gray-900">${item.name}</td>
+                        <td class="px-6 py-4"><span class="px-2 py-1 text-xs rounded-full ${item.course === 'Stock Market' ? 'bg-indigo-100 text-primary' : 'bg-emerald-100 text-emerald-800'}">${item.course}</span></td>
+                        <td class="px-6 py-4 text-right">₹${item.total.toLocaleString('en-IN')}</td>
+                        <td class="px-6 py-4 text-right font-bold text-emerald-600">₹${item.received.toLocaleString('en-IN')}</td>
+                        <td class="px-6 py-4 text-right font-bold ${pending > 0 ? 'text-red-500' : 'text-gray-400'}">₹${pending.toLocaleString('en-IN')}</td>
+                        <td class="px-6 py-4 text-center">
+                            <button onclick="deleteItem('income', ${item.id})" class="text-gray-400 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+            document.getElementById('income-empty').style.display = incomeList.length ? 'none' : 'block';
+
+            expTbody.innerHTML = '';
+            expenseList.sort((a,b) => new Date(b.date) - new Date(a.date)).forEach(item => {
+                expTbody.innerHTML += `
+                    <tr class="hover:bg-gray-50 border-b border-gray-100">
+                        <td class="px-6 py-4 text-gray-700">${item.date}</td>
+                        <td class="px-6 py-4 text-xs font-bold text-gray-500 uppercase">${item.category}</td>
+                        <td class="px-6 py-4 text-gray-900">${item.item}</td>
+                        <td class="px-6 py-4 text-right font-bold">₹${item.amount.toLocaleString('en-IN')}</td>
+                        <td class="px-6 py-4 text-center"><span class="px-2 py-1 text-xs rounded border ${item.paidBy === 'Jigar' ? 'bg-indigo-50 text-primary border-indigo-200' : 'bg-purple-50 text-purple-700 border-purple-200'}">${item.paidBy}</span></td>
+                        <td class="px-6 py-4 text-center">
+                            <button onclick="deleteItem('expense', ${item.id})" class="text-gray-400 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+            document.getElementById('expense-empty').style.display = expenseList.length ? 'none' : 'block';
+        }
+
+        function renderLeads() {
+            const cols = { Cold: document.getElementById('leads-cold'), Hot: document.getElementById('leads-hot'), Converted: document.getElementById('leads-won') };
+            const counts = { Cold: 0, Hot: 0, Converted: 0 };
+            
+            Object.values(cols).forEach(el => el.innerHTML = '');
+
+            leadList.forEach(lead => {
+                counts[lead.status]++;
+                const card = document.createElement('div');
+                card.className = "bg-white p-3 rounded shadow-sm border border-gray-200 text-sm";
+                card.innerHTML = `
+                    <div class="font-bold text-gray-800 flex justify-between">
+                        ${lead.name}
+                        <button onclick="deleteItem('lead', ${lead.id})" class="text-gray-300 hover:text-red-500"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="text-gray-500 text-xs mb-2">
+                        <i class="fa-solid fa-phone mr-1"></i> ${lead.phone}
+                        ${lead.email ? `<span class="ml-2"><i class="fa-solid fa-envelope mr-1"></i> ${lead.email}</span>` : ''}
+                    </div>
+                    <div class="text-gray-600 bg-gray-50 p-2 rounded text-xs mb-2">${lead.notes || 'No notes'}</div>
+                    <div class="flex gap-1 text-xs">
+                        ${lead.status !== 'Cold' ? `<button onclick="moveLead(${lead.id}, 'Cold')" class="flex-1 bg-gray-100 hover:bg-gray-200 py-1 rounded">Cold</button>` : ''}
+                        ${lead.status !== 'Hot' ? `<button onclick="moveLead(${lead.id}, 'Hot')" class="flex-1 bg-indigo-50 text-primary hover:bg-indigo-100 py-1 rounded">Hot</button>` : ''}
+                        ${lead.status !== 'Converted' ? `<button onclick="moveLead(${lead.id}, 'Converted')" class="flex-1 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 py-1 rounded">Joined</button>` : ''}
+                    </div>
+                `;
+                cols[lead.status].appendChild(card);
+            });
+
+            document.getElementById('count-cold').innerText = counts.Cold;
+            document.getElementById('count-hot').innerText = counts.Hot;
+            document.getElementById('count-won').innerText = counts.Converted;
+        }
+
+        // CORRECTED switchTab function
+        function switchTab(tabId) {
+            // Include ALL view IDs here
+            ['dashboard', 'leads', 'income', 'expense', 'export'].forEach(t => { 
+                document.getElementById('view-' + t).classList.add('hidden');
+                document.getElementById('tab-' + t).className = 'tab-inactive px-6 py-4 text-sm font-medium transition-colors duration-200 flex items-center gap-2 cursor-pointer hover:bg-gray-50';
+            });
+            document.getElementById('view-' + tabId).classList.remove('hidden');
+            document.getElementById('tab-' + tabId).className = 'tab-active px-6 py-4 text-sm font-medium transition-colors duration-200 flex items-center gap-2 cursor-pointer';
+        }
+
+        // --- Export Logic ---
+
+        function convertToCSV(arr, type) {
+            let header, rows;
+            
+            if (type === 'income') {
+                header = ["ID", "Date", "Student Name", "Course", "Total Fee", "Received Amount", "Pending Fee"];
+                rows = arr.map(i => [
+                    i.id, 
+                    i.date, 
+                    `"${i.name.replace(/"/g, '""')}"`, // Handle names with quotes
+                    i.course, 
+                    i.total, 
+                    i.received, 
+                    i.total - i.received
+                ]);
+            } else if (type === 'expense') {
+                header = ["ID", "Date", "Category", "Description", "Amount", "Paid By"];
+                rows = arr.map(e => [
+                    e.id, 
+                    e.date, 
+                    `"${e.category.replace(/"/g, '""')}"`,
+                    `"${e.item.replace(/"/g, '""')}"`,
+                    e.amount, 
+                    e.paidBy
+                ]);
+            } else if (type === 'lead') {
+                header = ["ID", "Name", "Phone", "Email", "Status", "Notes"];
+                rows = arr.map(l => [
+                    l.id, 
+                    `"${l.name.replace(/"/g, '""')}"`,
+                    `"${l.phone.replace(/"/g, '""')}"`,
+                    `"${l.email ? l.email.replace(/"/g, '""') : ''}"`, // Added Email field
+                    l.status, 
+                    `"${l.notes ? l.notes.replace(/"/g, '""') : ''}"`
+                ]);
+            } else {
+                return '';
+            }
+
+            // Combine header and rows
+            let csv = header.join(',') + '\n';
+            rows.forEach(row => {
+                csv += row.join(',') + '\n';
+            });
+
+            return csv;
+        }
+
+        function exportData(dataType) {
+            let data = [];
+            let filename = '';
+            
+            if(dataType === 'income') {
+                data = incomeList;
+                filename = 'Academy_Income_Export.csv';
+            } else if(dataType === 'expense') {
+                data = expenseList;
+                filename = 'Academy_Expense_Export.csv';
+            } else if(dataType === 'lead') {
+                data = leadList;
+                filename = 'Academy_Leads_Export.csv';
+            } else {
+                alert("Invalid data type for export.");
+                return;
+            }
+
+            if(data.length === 0) {
+                alert(`No ${dataType} data recorded to export.`);
+                return;
+            }
+
+            const csvString = convertToCSV(data, dataType);
+            
+            // Create a temporary link element to trigger the download
+            const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            if (link.download !== undefined) { 
+                const url = URL.createObjectURL(blob);
+                link.setAttribute("href", url);
+                link.setAttribute("download", filename);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+
+        // Init
+        renderTables();
+        renderLeads();
+        updateDashboard();
+
+    </script>
+</body>
+</html>
